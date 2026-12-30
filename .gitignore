@@ -2,6 +2,7 @@
 build/
 app/build/
 app/src/main/assets/*.tflite
+app/src/main/res/font/*.ttf
 local.properties
 *.iml
 .idea/

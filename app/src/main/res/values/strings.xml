@@ -1,13 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AR Sudoku</string>
-    <string name="pick_photo">Pick Photo</string>
-    <string name="take_photo">Take Photo</string>
-    <string name="empty_prompt">Upload or capture a Sudoku photo to solve it.</string>
+    <string name="app_name">Snap Sudoku</string>
+    <string name="brand_small">SNAP SUDOKU</string>
+    <string name="hero_snap">SNAP</string>
+    <string name="hero_sudoku">SUDOKU</string>
+    <string name="hero_tagline">SCAN  •  SOLVE  •  PLAY</string>
+    <string name="hero_quote">“JUST\nSNAP IT,\nWE\'LL SOLVE IT.”</string>
+    <string name="upload_title">UPLOAD IMAGE</string>
+    <string name="upload_subtitle">SELECT A PHOTO\nFROM YOUR GALLERY</string>
+    <string name="capture_title">CAPTURE PHOTO</string>
+    <string name="capture_subtitle">TAKE A PHOTO\nOF THE SUDOKU</string>
+    <string name="recent_puzzles">RECENT PUZZLES</string>
+    <string name="view_all">VIEW ALL</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_about">About</string>
+    <string name="solved_badge">Solved</string>
+    <string name="unsolved_badge">Needs retry</string>
+    <string name="sample_date">Dec 29, 2026 • 14:32</string>
+    <string name="sample_title">Sudoku #1247</string>
     <string name="solving_label">Solving Sudoku…</string>
     <string name="solved_label">Solved!</string>
     <string name="grid_not_found_label">Couldn\'t detect a Sudoku grid. Try a clearer photo.</string>
     <string name="solve_failed_label">Grid detected, but couldn\'t solve. Try a clearer or flatter photo.</string>
     <string name="image_error_label">Failed to process photo: %1$s</string>
     <string name="model_load_error">Failed to load digit model: %1$s</string>
+    <string name="history_empty">No puzzles scanned yet.\nUpload or capture one from Home!</string>
+    <string name="pick_another">ANOTHER PHOTO</string>
+    <string name="settings_title">SETTINGS</string>
+    <string name="setting_haptics">Haptic Feedback</string>
+    <string name="setting_autosave">Auto-save to History</string>
+    <string name="setting_clear_history">Clear History</string>
+    <string name="about_body">Snap Sudoku scans any Sudoku photo directly on your phone using offline computer vision and a TensorFlow Lite digit model.\n\nNo internet connection or cloud upload required — everything runs privately on your device using adaptive thresholding, homography warping, and Knuth\'s Algorithm X (Dancing Links).</string>
 </resources>

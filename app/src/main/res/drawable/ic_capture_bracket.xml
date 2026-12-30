@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="84dp"
+    android:height="68dp"
+    android:viewportWidth="84"
+    android:viewportHeight="68">
+    <!-- Viewfinder corner brackets -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,18 L4,8 Q4,4 8,4 L18,4"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,4 L76,4 Q80,4 80,8 L80,18"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,50 L4,60 Q4,64 8,64 L18,64"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,64 L76,64 Q80,64 80,60 L80,50"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <!-- Solid camera icon with lens cutout -->
+    <path
+        android:fillColor="#FFECE7DA"
+        android:fillType="evenOdd"
+        android:pathData="M34,14 L50,14 L54,20 L63,20 Q67,20 67,24 L67,49 Q67,53 63,53 L21,53 Q17,53 17,49 L17,24 Q17,20 21,20 L30,20 Z M42,27 A9.5,9.5 0 1,0 42,46 A9.5,9.5 0 1,0 42,27 Z M42,31.5 A5,5 0 1,1 42,41.5 A5,5 0 1,1 42,31.5 Z" />
+</vector>

@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="84dp"
+    android:height="68dp"
+    android:viewportWidth="84"
+    android:viewportHeight="68">
+    <!-- Viewfinder corner brackets -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,18 L4,8 Q4,4 8,4 L18,4"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,4 L76,4 Q80,4 80,8 L80,18"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,50 L4,60 Q4,64 8,64 L18,64"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,64 L76,64 Q80,64 80,60 L80,50"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFECE7DA"
+        android:strokeLineCap="round" />
+    <!-- Landscape image icon -->
+    <path
+        android:fillColor="#FFECE7DA"
+        android:pathData="M21,15 L63,15 Q67,15 67,19 L67,49 Q67,53 63,53 L21,53 Q17,53 17,49 L17,19 Q17,15 21,15 Z M21,49 L63,49 L49,31 L39,43 L32,35 Z M56,22 A4.2,4.2 0 1,0 56,30.4 A4.2,4.2 0 1,0 56,22 Z" />
+</vector>

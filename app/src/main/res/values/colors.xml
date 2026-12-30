@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="control_bg">#CC1E1E1E</color>
+    <color name="paper_bg">#ECE7DA</color>
+    <color name="ink_black">#141414</color>
+    <color name="ink_muted">#4A453D</color>
+    <color name="ink_rule">#2A2825</color>
+    <color name="cream_text">#ECE7DA</color>
+    <color name="cream_muted">#C8C2B5</color>
+    <color name="nav_divider">#4A4842</color>
     <color name="accent_green">#00E65A</color>
+    <color name="control_bg">#CC1E1E1E</color>
 </resources>

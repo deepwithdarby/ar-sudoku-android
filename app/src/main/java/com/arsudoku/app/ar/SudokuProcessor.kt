@@ -21,7 +21,8 @@ data class ProcessResult(
     val frameHeight: Int,
     val corners: Corners?,
     val gridLines: List<LineSegment>?,
-    val solvedBoxes: List<SolvedBox>?
+    val solvedBoxes: List<SolvedBox>?,
+    val previewDigits: String? = null
 )
 
 /**
@@ -87,7 +88,15 @@ class SudokuProcessor(private val classifier: DigitClassifier) {
             null
         }
 
-        return ProcessResult(origW, origH, unpaddedCorners, gridLines, solvedBoxes)
+        val grid5x3 = CharArray(15) { '.' }
+        for (box in boxes) {
+            if (box.contents in 1..9 && box.y in 0..2 && box.x in 0..4) {
+                grid5x3[box.y * 5 + box.x] = ('0' + box.contents)
+            }
+        }
+        val preview = String(grid5x3)
+
+        return ProcessResult(origW, origH, unpaddedCorners, gridLines, solvedBoxes, preview)
     }
 
     private fun addWhitePadding(src: GrayImage, pad: Int): GrayImage {

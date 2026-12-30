@@ -37,6 +37,14 @@ jobs:
           print("Outputs:", interpreter.get_output_details())
           EOF
 
+      - name: Fetch display fonts (Anton & Barlow Condensed)
+        run: |
+          mkdir -p app/src/main/res/font
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf" -o app/src/main/res/font/anton.ttf
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/barlowcondensed/BarlowCondensed-Medium.ttf" -o app/src/main/res/font/barlow_condensed_medium.ttf
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/barlowcondensed/BarlowCondensed-Bold.ttf" -o app/src/main/res/font/barlow_condensed_bold.ttf
+          ls -lh app/src/main/res/font
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
