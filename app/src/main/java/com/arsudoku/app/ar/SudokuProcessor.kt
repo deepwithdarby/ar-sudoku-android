@@ -30,36 +30,42 @@ data class ProcessResult(
 class SudokuProcessor(private val classifier: DigitClassifier) {
 
     fun process(image: GrayImage): ProcessResult {
-        val w = image.width
-        val h = image.height
-        val minDim = min(w, h)
+        val origW = image.width
+        val origH = image.height
 
-        val thresholded = ImageProcessing.adaptiveThreshold(image.clone(), threshold = 20, blurSize = 20)
+        // Add white margin around the image so tightly cropped photos/screenshots
+        // don't get rejected by the size limit or distorted at box-blur edges.
+        val pad = (min(origW, origH) * 0.12f).toInt().coerceAtLeast(24)
+        val padded = addWhitePadding(image, pad)
+        val paddedMinDim = min(padded.width, padded.height)
+
+        val thresholded = ImageProcessing.adaptiveThreshold(padded.clone(), threshold = 20, blurSize = 20)
 
         val largest = ImageProcessing.getLargestConnectedComponent(
             image = thresholded,
             minAspectRatio = 0.5f,
             maxAspectRatio = 1.5f,
-            minSize = (minDim * 0.3f).toInt(),
-            maxSize = (minDim * 0.9f).toInt()
-        ) ?: return ProcessResult(w, h, null, null, null)
+            minSize = (paddedMinDim * 0.25f).toInt(),
+            maxSize = (paddedMinDim * 0.98f).toInt()
+        ) ?: return ProcessResult(origW, origH, null, null, null)
 
         val corners = ImageProcessing.getCornerPoints(largest)
         if (!sanityCheckCorners(corners)) {
-            return ProcessResult(w, h, null, null, null)
+            return ProcessResult(origW, origH, null, null, null)
         }
 
         val transform = Homography.findTransform(PROCESSING_SIZE, corners)
-            ?: return ProcessResult(w, h, null, null, null)
+            ?: return ProcessResult(origW, origH, null, null, null)
 
-        val gridLines = createGridLines(transform)
+        val gridLines = createGridLines(transform, pad.toFloat())
+        val unpaddedCorners = offsetCorners(corners, -pad)
 
-        val extractedGrey = Homography.extractSquare(image, PROCESSING_SIZE, transform)
+        val extractedGrey = Homography.extractSquare(padded, PROCESSING_SIZE, transform)
         val extractedThresh = Homography.extractSquare(thresholded, PROCESSING_SIZE, transform)
 
         val boxes = ImageProcessing.extractBoxes(extractedGrey, extractedThresh)
         if (boxes.size <= MIN_BOXES) {
-            return ProcessResult(w, h, corners, gridLines, null)
+            return ProcessResult(origW, origH, unpaddedCorners, gridLines, null)
         }
 
         classifier.classifyBoxes(boxes)
@@ -76,13 +82,36 @@ class SudokuProcessor(private val classifier: DigitClassifier) {
         }
 
         val solvedBoxes = if (valid && solver.search(0)) {
-            createSolvedBoxes(solver, transform)
+            createSolvedBoxes(solver, transform, pad.toFloat())
         } else {
             null
         }
 
-        return ProcessResult(w, h, corners, gridLines, solvedBoxes)
+        return ProcessResult(origW, origH, unpaddedCorners, gridLines, solvedBoxes)
     }
+
+    private fun addWhitePadding(src: GrayImage, pad: Int): GrayImage {
+        val nw = src.width + pad * 2
+        val nh = src.height + pad * 2
+        val out = ByteArray(nw * nh) { 255.toByte() }
+        for (y in 0 until src.height) {
+            System.arraycopy(
+                src.bytes,
+                y * src.width,
+                out,
+                (y + pad) * nw + pad,
+                src.width
+            )
+        }
+        return GrayImage(out, nw, nh)
+    }
+
+    private fun offsetCorners(c: Corners, delta: Int): Corners = Corners(
+        topLeft = PointI(c.topLeft.x + delta, c.topLeft.y + delta),
+        topRight = PointI(c.topRight.x + delta, c.topRight.y + delta),
+        bottomLeft = PointI(c.bottomLeft.x + delta, c.bottomLeft.y + delta),
+        bottomRight = PointI(c.bottomRight.x + delta, c.bottomRight.y + delta)
+    )
 
     private fun sanityCheckCorners(c: Corners): Boolean {
         fun dist(p1: PointI, p2: PointI): Double =
@@ -100,25 +129,40 @@ class SudokuProcessor(private val classifier: DigitClassifier) {
         return true
     }
 
-    private fun createGridLines(transform: HomographyTransform): List<LineSegment> {
+    private fun createGridLines(transform: HomographyTransform, padOffset: Float): List<LineSegment> {
         val boxSize = PROCESSING_SIZE / 9.0
         val lines = ArrayList<LineSegment>(16)
         for (l in 1 until 9) {
             val pos = l * boxSize
             val h1 = transform.transformPoint(0.0, pos)
             val h2 = transform.transformPoint(PROCESSING_SIZE.toDouble(), pos)
-            lines.add(LineSegment(h1.first, h1.second, h2.first, h2.second))
+            lines.add(
+                LineSegment(
+                    h1.first - padOffset,
+                    h1.second - padOffset,
+                    h2.first - padOffset,
+                    h2.second - padOffset
+                )
+            )
 
             val v1 = transform.transformPoint(pos, 0.0)
             val v2 = transform.transformPoint(pos, PROCESSING_SIZE.toDouble())
-            lines.add(LineSegment(v1.first, v1.second, v2.first, v2.second))
+            lines.add(
+                LineSegment(
+                    v1.first - padOffset,
+                    v1.second - padOffset,
+                    v2.first - padOffset,
+                    v2.second - padOffset
+                )
+            )
         }
         return lines
     }
 
     private fun createSolvedBoxes(
         solver: SudokuSolver,
-        transform: HomographyTransform
+        transform: HomographyTransform,
+        padOffset: Float
     ): List<SolvedBox> {
         val boxSize = PROCESSING_SIZE / 9.0
         val list = ArrayList<SolvedBox>(81)
@@ -145,8 +189,8 @@ class SudokuProcessor(private val classifier: DigitClassifier) {
                     digit = guess.entry,
                     digitHeight = digitHeight,
                     digitRotationDeg = rotDeg,
-                    x = center.first,
-                    y = center.second
+                    x = center.first - padOffset,
+                    y = center.second - padOffset
                 )
             )
         }
