@@ -72,14 +72,14 @@ object VintageTextureFactory {
 
         // Heavy ink splatter cloud behind the tilted grid
         val splatPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        for (i in 0 until 4500) {
-            val gx = (rng.nextFloat() + rng.nextFloat() - 1f) * width * 0.24f
-            val gy = (rng.nextFloat() + rng.nextFloat() - 1f) * height * 0.17f
-            val dist = hypot(gx / (width * 0.24f), gy / (height * 0.17f))
-            if (dist < 1.15f && rng.nextFloat() > dist * 0.68f) {
-                val alpha = ((1.2f - dist).coerceIn(0f, 1f) * rng.nextInt(40, 210)).toInt()
-                splatPaint.color = Color.argb(alpha, 16, 16, 16)
-                val r = rng.nextFloat() * 2.8f + 0.6f
+        for (i in 0 until 8500) {
+            val gx = (rng.nextFloat() + rng.nextFloat() - 1f) * width * 0.25f
+            val gy = (rng.nextFloat() + rng.nextFloat() - 1f) * height * 0.16f
+            val dist = hypot(gx / (width * 0.25f), gy / (height * 0.16f))
+            if (dist < 1.15f && rng.nextFloat() > dist * 0.52f) {
+                val alpha = ((1.2f - dist).coerceIn(0f, 1f) * rng.nextInt(80, 240)).toInt()
+                splatPaint.color = Color.argb(alpha, 14, 14, 14)
+                val r = rng.nextFloat() * 3.2f + 0.8f
                 canvas.drawCircle(anchorX + gx, anchorY + gy, r, splatPaint)
             }
         }
@@ -183,21 +183,22 @@ object VintageTextureFactory {
             canvas.drawCircle(x, y, rng.nextFloat() * 1.6f + 0.4f, paint)
         }
 
-        // Cream grunge distress along left edge (matching the reference photo)
-        for (i in 0 until 3200) {
-            val x = rng.nextFloat() * rng.nextFloat() * width * (if (isRightCard) 0.34f else 0.42f)
+        // Cream grunge distress kept tight to the outer left edge so card text stays crisp
+        for (i in 0 until 2200) {
+            val spread = if (isRightCard) 0.16f else 0.21f
+            val x = rng.nextFloat() * rng.nextFloat() * width * spread
             val y = rng.nextFloat() * height
-            val edgeFactor = (1f - x / (width * 0.42f)).coerceIn(0f, 1f)
-            val midBoost = 1f - abs(y / height - 0.55f) * 1.1f
+            val edgeFactor = (1f - x / (width * spread)).coerceIn(0f, 1f)
+            val midBoost = 1f - abs(y / height - 0.58f) * 1.15f
             val prob = (edgeFactor * midBoost).coerceIn(0f, 1f)
             if (rng.nextFloat() < prob * 0.85f) {
                 paint.color = Color.argb(
-                    (prob * rng.nextInt(70, 220)).toInt(),
+                    (prob * rng.nextInt(60, 195)).toInt(),
                     236,
                     231,
                     218
                 )
-                canvas.drawCircle(x, y, rng.nextFloat() * 2.5f + 0.5f, paint)
+                canvas.drawCircle(x, y, rng.nextFloat() * 2.2f + 0.4f, paint)
             }
         }
 

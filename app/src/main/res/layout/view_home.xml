@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToPadding="false"
@@ -52,17 +53,19 @@
 
         </LinearLayout>
 
-        <!-- Hero Section: Giant SNAP / SUDOKU + Quote -->
-        <FrameLayout
+        <!-- Hero Section: SNAP + Quote side-by-side (zero overlap), SUDOKU tightly stacked below -->
+        <LinearLayout
             android:id="@+id/heroSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp">
+            android:layout_marginTop="4dp"
+            android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -70,73 +73,74 @@
                     android:fontFamily="@font/anton"
                     android:includeFontPadding="false"
                     android:letterSpacing="-0.02"
+                    android:maxLines="1"
                     android:text="@string/hero_snap"
                     android:textColor="@color/ink_black"
-                    android:textSize="78sp" />
+                    android:textSize="70sp" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="-16dp"
-                    android:fontFamily="@font/anton"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="-0.02"
-                    android:text="@string/hero_sudoku"
-                    android:textColor="@color/ink_black"
-                    android:textSize="78sp" />
+                    android:layout_marginStart="14dp"
+                    android:layout_marginTop="2dp"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/barlow_condensed_bold"
-                    android:letterSpacing="0.22"
-                    android:text="@string/hero_tagline"
-                    android:textColor="@color/ink_black"
-                    android:textSize="13sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/anton"
+                        android:includeFontPadding="false"
+                        android:lineSpacingExtra="-4dp"
+                        android:text="@string/hero_quote"
+                        android:textColor="@color/ink_black"
+                        android:textSize="14.5sp" />
 
-                <View
-                    android:layout_width="230dp"
-                    android:layout_height="1.2dp"
-                    android:layout_marginTop="10dp"
-                    android:background="@color/ink_rule" />
+                    <View
+                        android:layout_width="76dp"
+                        android:layout_height="1.3dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@color/ink_rule" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
-            <!-- Slanted pull quote on the right -->
-            <LinearLayout
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="24dp"
-                android:layout_marginEnd="66dp"
-                android:orientation="vertical">
+                android:layout_marginTop="-28dp"
+                android:fontFamily="@font/anton"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.02"
+                android:maxLines="1"
+                android:text="@string/hero_sudoku"
+                android:textColor="@color/ink_black"
+                android:textSize="70sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/anton"
-                    android:lineSpacingExtra="-2dp"
-                    android:text="@string/hero_quote"
-                    android:textColor="@color/ink_black"
-                    android:textSize="16sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-2dp"
+                android:fontFamily="@font/barlow_condensed_bold"
+                android:letterSpacing="0.22"
+                android:text="@string/hero_tagline"
+                android:textColor="@color/ink_black"
+                android:textSize="13sp" />
 
-                <View
-                    android:layout_width="86dp"
-                    android:layout_height="1.3dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@color/ink_rule" />
+            <View
+                android:layout_width="225dp"
+                android:layout_height="1.2dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/ink_rule" />
 
-            </LinearLayout>
-
-        </FrameLayout>
+        </LinearLayout>
 
         <!-- Two Side-by-Side Distressed Dark Action Cards -->
         <LinearLayout
             android:id="@+id/cardsRow"
             android:layout_width="match_parent"
-            android:layout_height="226dp"
-            android:layout_marginTop="22dp"
+            android:layout_height="220dp"
+            android:layout_marginTop="20dp"
             android:orientation="horizontal">
 
             <!-- Left Card: UPLOAD IMAGE -->
@@ -144,7 +148,7 @@
                 android:id="@+id/uploadCard"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="7dp"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:elevation="6dp"
@@ -163,34 +167,41 @@
                     android:layout_height="match_parent"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingHorizontal="12dp"
-                    android:paddingTop="28dp"
-                    android:paddingBottom="14dp">
+                    android:paddingHorizontal="10dp"
+                    android:paddingTop="24dp"
+                    android:paddingBottom="34dp">
 
                     <ImageView
-                        android:layout_width="76dp"
-                        android:layout_height="62dp"
+                        android:layout_width="70dp"
+                        android:layout_height="56dp"
                         android:contentDescription="@string/upload_title"
                         android:src="@drawable/ic_upload_bracket" />
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="28dp"
+                        android:layout_marginTop="14dp"
                         android:fontFamily="@font/anton"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
                         android:letterSpacing="0.02"
+                        android:maxLines="1"
                         android:text="@string/upload_title"
                         android:textColor="@color/cream_text"
-                        android:textSize="22sp" />
+                        app:autoSizeMaxTextSize="19sp"
+                        app:autoSizeMinTextSize="13sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
                         android:fontFamily="@font/barlow_condensed_medium"
                         android:gravity="center"
-                        android:letterSpacing="0.08"
+                        android:letterSpacing="0.06"
                         android:lineSpacingExtra="1dp"
+                        android:maxLines="2"
                         android:text="@string/upload_subtitle"
                         android:textColor="@color/cream_muted"
                         android:textSize="11.5sp" />
@@ -198,10 +209,10 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="bottom|end"
-                    android:layout_margin="12dp"
+                    android:layout_margin="10dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_arrow_right" />
 
@@ -212,7 +223,7 @@
                 android:id="@+id/captureCard"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="7dp"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:elevation="6dp"
@@ -231,34 +242,41 @@
                     android:layout_height="match_parent"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingHorizontal="12dp"
-                    android:paddingTop="28dp"
-                    android:paddingBottom="14dp">
+                    android:paddingHorizontal="10dp"
+                    android:paddingTop="24dp"
+                    android:paddingBottom="34dp">
 
                     <ImageView
-                        android:layout_width="76dp"
-                        android:layout_height="62dp"
+                        android:layout_width="70dp"
+                        android:layout_height="56dp"
                         android:contentDescription="@string/capture_title"
                         android:src="@drawable/ic_capture_bracket" />
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="28dp"
+                        android:layout_marginTop="14dp"
                         android:fontFamily="@font/anton"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
                         android:letterSpacing="0.02"
+                        android:maxLines="1"
                         android:text="@string/capture_title"
                         android:textColor="@color/cream_text"
-                        android:textSize="22sp" />
+                        app:autoSizeMaxTextSize="19sp"
+                        app:autoSizeMinTextSize="13sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
                         android:fontFamily="@font/barlow_condensed_medium"
                         android:gravity="center"
-                        android:letterSpacing="0.08"
+                        android:letterSpacing="0.06"
                         android:lineSpacingExtra="1dp"
+                        android:maxLines="2"
                         android:text="@string/capture_subtitle"
                         android:textColor="@color/cream_muted"
                         android:textSize="11.5sp" />
@@ -266,10 +284,10 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="bottom|end"
-                    android:layout_margin="12dp"
+                    android:layout_margin="10dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_arrow_right" />
 
