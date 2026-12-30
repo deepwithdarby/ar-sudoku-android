@@ -20,7 +20,7 @@ jobs:
 
       - name: Convert SavedModel to TFLite
         run: |
-          pip install --no-cache-dir tensorflow-cpu
+          pip install --no-cache-dir "tensorflow-cpu==2.15.1" "numpy<2"
           mkdir -p app/src/main/assets
           python - <<'EOF'
           import tensorflow as tf
