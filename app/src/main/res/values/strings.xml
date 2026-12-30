@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AR Sudoku</string>
-    <string name="camera_permission_required">Camera permission is required to scan Sudoku puzzles.</string>
+    <string name="pick_photo">Pick Photo</string>
+    <string name="take_photo">Take Photo</string>
+    <string name="empty_prompt">Upload or capture a Sudoku photo to solve it.</string>
+    <string name="solving_label">Solving Sudoku…</string>
+    <string name="solved_label">Solved!</string>
+    <string name="grid_not_found_label">Couldn\'t detect a Sudoku grid. Try a clearer photo.</string>
+    <string name="solve_failed_label">Grid detected, but couldn\'t solve. Try a clearer or flatter photo.</string>
+    <string name="image_error_label">Failed to process photo: %1$s</string>
     <string name="model_load_error">Failed to load digit model: %1$s</string>
-    <string name="flash_unavailable">Flash is not available on this device.</string>
-    <string name="toggle_flash">Toggle flashlight</string>
-    <string name="toggle_freeze">Freeze or resume camera</string>
-    <string name="paused_label">Frame paused</string>
 </resources>

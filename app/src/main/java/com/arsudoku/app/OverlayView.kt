@@ -9,10 +9,10 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 import com.arsudoku.app.ar.ProcessResult
-import kotlin.math.max
+import kotlin.math.min
 
 /**
- * Draws the detected Sudoku quad, grid lines, and solved digits aligned to a FILL_CENTER PreviewView.
+ * Draws the detected Sudoku quad, grid lines, and solved digits aligned to a FIT_CENTER ImageView.
  */
 class OverlayView @JvmOverloads constructor(
     context: Context,
@@ -25,24 +25,32 @@ class OverlayView @JvmOverloads constructor(
 
     private val quadFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb(75, 0, 0, 0)
+        color = Color.argb(60, 0, 0, 0)
     }
 
     private val quadStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 6f
-        color = Color.argb(180, 0, 220, 80)
+        color = Color.argb(210, 0, 220, 80)
     }
 
     private val gridLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
-        color = Color.argb(140, 0, 220, 80)
+        color = Color.argb(150, 0, 220, 80)
     }
 
     private val digitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.rgb(0, 235, 90)
+        color = Color.rgb(0, 240, 95)
+        typeface = Typeface.DEFAULT_BOLD
+        textAlign = Paint.Align.CENTER
+    }
+
+    private val digitStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 4f
+        color = Color.argb(180, 0, 0, 0)
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.CENTER
     }
@@ -65,8 +73,8 @@ class OverlayView @JvmOverloads constructor(
         val imgH = r.frameHeight.toFloat()
         if (imgW <= 0f || imgH <= 0f || viewW <= 0f || viewH <= 0f) return
 
-        // Match PreviewView ScaleType.FILL_CENTER
-        val scale = max(viewW / imgW, viewH / imgH)
+        // Match ImageView ScaleType.FIT_CENTER
+        val scale = min(viewW / imgW, viewH / imgH)
         val offsetX = (viewW - imgW * scale) * 0.5f
         val offsetY = (viewH - imgH * scale) * 0.5f
 
@@ -97,13 +105,17 @@ class OverlayView @JvmOverloads constructor(
                 val py = mapY(box.y)
                 val textSize = (box.digitHeight * scale).coerceAtLeast(12f)
                 digitPaint.textSize = textSize
+                digitStrokePaint.textSize = textSize
+                digitStrokePaint.strokeWidth = (textSize * 0.12f).coerceIn(2f, 6f)
                 val fm = digitPaint.fontMetrics
                 val baselineOffset = -(fm.ascent + fm.descent) * 0.5f
 
                 canvas.save()
                 canvas.translate(px, py)
                 canvas.rotate(box.digitRotationDeg)
-                canvas.drawText(box.digit.toString(), 0f, baselineOffset, digitPaint)
+                val text = box.digit.toString()
+                canvas.drawText(text, 0f, baselineOffset, digitStrokePaint)
+                canvas.drawText(text, 0f, baselineOffset, digitPaint)
                 canvas.restore()
             }
         }

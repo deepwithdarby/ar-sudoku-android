@@ -1,265 +1,236 @@
 package com.arsudoku.app
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Matrix
+import android.net.Uri
 import android.os.Bundle
-import android.util.Size
 import android.view.View
-import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.camera.core.Camera
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.ImageProxy
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.view.PreviewView
-import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.exifinterface.media.ExifInterface
 import com.arsudoku.app.ar.DigitClassifier
 import com.arsudoku.app.ar.GrayImage
 import com.arsudoku.app.ar.SudokuProcessor
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.button.MaterialButton
+import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var previewView: PreviewView
-    private lateinit var frozenImageView: ImageView
+    private lateinit var photoImageView: ImageView
     private lateinit var overlayView: OverlayView
     private lateinit var statusText: TextView
-    private lateinit var torchButton: FloatingActionButton
-    private lateinit var freezeButton: FloatingActionButton
+    private lateinit var progressBar: ProgressBar
+    private lateinit var pickPhotoButton: MaterialButton
+    private lateinit var takePhotoButton: MaterialButton
 
-    private lateinit var analysisExecutor: ExecutorService
+    private lateinit var workerExecutor: ExecutorService
     private var classifier: DigitClassifier? = null
     private var processor: SudokuProcessor? = null
-    private var camera: Camera? = null
+    private var capturedPhotoUri: Uri? = null
 
-    @Volatile
-    private var isTorchOn = false
+    private val pickMediaLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            processPhotoUri(uri)
+        }
+    }
 
-    @Volatile
-    private var isFrozen = false
-
-    @Volatile
-    private var freezeRequested = false
-
-    private val cameraPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            startCamera()
-        } else {
-            statusText.text = getString(R.string.camera_permission_required)
-            statusText.visibility = View.VISIBLE
-            Toast.makeText(this, R.string.camera_permission_required, Toast.LENGTH_LONG).show()
+    private val takePictureLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            capturedPhotoUri?.let { processPhotoUri(it) }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_main)
 
-        previewView = findViewById(R.id.previewView)
-        frozenImageView = findViewById(R.id.frozenImageView)
+        photoImageView = findViewById(R.id.photoImageView)
         overlayView = findViewById(R.id.overlayView)
         statusText = findViewById(R.id.statusText)
-        torchButton = findViewById(R.id.torchButton)
-        freezeButton = findViewById(R.id.freezeButton)
+        progressBar = findViewById(R.id.progressBar)
+        pickPhotoButton = findViewById(R.id.pickPhotoButton)
+        takePhotoButton = findViewById(R.id.takePhotoButton)
 
-        analysisExecutor = Executors.newSingleThreadExecutor()
+        workerExecutor = Executors.newSingleThreadExecutor()
 
         try {
             val dc = DigitClassifier(this)
             classifier = dc
             processor = SudokuProcessor(dc)
         } catch (e: Exception) {
-            statusText.text = getString(R.string.model_load_error, e.message ?: "unknown")
-            statusText.visibility = View.VISIBLE
+            showStatus(getString(R.string.model_load_error, e.message ?: "unknown"))
         }
 
-        torchButton.setOnClickListener { toggleTorch() }
-        freezeButton.setOnClickListener { toggleFreeze() }
-
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            startCamera()
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        pickPhotoButton.setOnClickListener {
+            pickMediaLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
         }
+
+        takePhotoButton.setOnClickListener {
+            launchCamera()
+        }
+
+        showStatus(getString(R.string.empty_prompt))
     }
 
-    private fun toggleTorch() {
-        val cam = camera ?: return
-        if (!cam.cameraInfo.hasFlashUnit()) {
-            Toast.makeText(this, R.string.flash_unavailable, Toast.LENGTH_SHORT).show()
+    private fun launchCamera() {
+        val photoFile = File(cacheDir, "sudoku_capture.jpg")
+        val uri = FileProvider.getUriForFile(
+            this,
+            "${applicationContext.packageName}.fileprovider",
+            photoFile
+        )
+        capturedPhotoUri = uri
+        takePictureLauncher.launch(uri)
+    }
+
+    private fun processPhotoUri(uri: Uri) {
+        val proc = processor ?: run {
+            showStatus(getString(R.string.model_load_error, "not initialized"))
             return
         }
-        isTorchOn = !isTorchOn
-        cam.cameraControl.enableTorch(isTorchOn)
-        torchButton.setImageResource(if (isTorchOn) R.drawable.ic_flash_on else R.drawable.ic_flash_off)
-    }
 
-    private fun toggleFreeze() {
-        if (!isFrozen) {
-            isFrozen = true
-            freezeRequested = true
-            freezeButton.setImageResource(R.drawable.ic_play)
-            statusText.text = getString(R.string.paused_label)
-            statusText.visibility = View.VISIBLE
-        } else {
-            isFrozen = false
-            freezeRequested = false
-            frozenImageView.visibility = View.GONE
-            frozenImageView.setImageBitmap(null)
-            freezeButton.setImageResource(R.drawable.ic_pause)
-            statusText.visibility = View.GONE
-        }
-    }
+        setLoading(true)
+        showStatus(getString(R.string.solving_label))
+        overlayView.updateResult(null)
 
-    private fun startCamera() {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
-        cameraProviderFuture.addListener({
-            val cameraProvider = cameraProviderFuture.get()
-
-            val preview = Preview.Builder()
-                .build()
-                .also { it.setSurfaceProvider(previewView.surfaceProvider) }
-
-            val imageAnalysis = ImageAnalysis.Builder()
-                .setTargetResolution(Size(640, 480))
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .build()
-
-            imageAnalysis.setAnalyzer(analysisExecutor) { imageProxy ->
-                analyzeFrame(imageProxy)
-            }
-
+        workerExecutor.execute {
             try {
-                cameraProvider.unbindAll()
-                camera = cameraProvider.bindToLifecycle(
-                    this,
-                    CameraSelector.DEFAULT_BACK_CAMERA,
-                    preview,
-                    imageAnalysis
-                )
-                val hasFlash = camera?.cameraInfo?.hasFlashUnit() == true
-                torchButton.visibility = if (hasFlash) View.VISIBLE else View.GONE
-            } catch (e: Exception) {
-                Toast.makeText(this, "Camera failed: ${e.message}", Toast.LENGTH_LONG).show()
-            }
-        }, ContextCompat.getMainExecutor(this))
-    }
+                val bitmap = loadScaledOrientedBitmap(uri, MAX_PROCESSING_DIM)
+                    ?: throw IllegalStateException("Could not decode image")
 
-    private fun analyzeFrame(imageProxy: ImageProxy) {
-        try {
-            if (isFrozen && !freezeRequested) {
-                return
-            }
-
-            val proc = processor ?: return
-            val gray = extractRotatedYPlane(imageProxy)
-
-            if (freezeRequested) {
-                freezeRequested = false
-                val snapshot = grayToBitmap(gray)
+                val gray = bitmapToGray(bitmap)
                 val result = proc.process(gray)
+
                 runOnUiThread {
-                    if (isFrozen) {
-                        frozenImageView.setImageBitmap(snapshot)
-                        frozenImageView.visibility = View.VISIBLE
-                        overlayView.updateResult(result)
+                    setLoading(false)
+                    photoImageView.setImageBitmap(bitmap)
+                    overlayView.updateResult(result)
+
+                    when {
+                        result.solvedBoxes != null -> showStatus(getString(R.string.solved_label))
+                        result.corners != null -> showStatus(getString(R.string.solve_failed_label))
+                        else -> showStatus(getString(R.string.grid_not_found_label))
                     }
                 }
-                return
+            } catch (e: Exception) {
+                runOnUiThread {
+                    setLoading(false)
+                    showStatus(getString(R.string.image_error_label, e.message ?: "unknown"))
+                }
             }
-
-            val result = proc.process(gray)
-            overlayView.updateResult(result)
-        } finally {
-            imageProxy.close()
         }
     }
 
-    /**
-     * Extracts the Y (luminance / greyscale) plane from YUV_420_888 and rotates it
-     * so coordinates match the upright portrait screen orientation.
-     */
-    private fun extractRotatedYPlane(imageProxy: ImageProxy): GrayImage {
-        val plane = imageProxy.planes[0]
-        val buffer = plane.buffer
-        val rowStride = plane.rowStride
-        val pixelStride = plane.pixelStride
-        val w = imageProxy.width
-        val h = imageProxy.height
-        val rotation = imageProxy.imageInfo.rotationDegrees
+    private fun loadScaledOrientedBitmap(uri: Uri, maxDim: Int): Bitmap? {
+        // 1. Read bounds only
+        val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, boundsOpts)
+        }
+        val rawW = boundsOpts.outWidth
+        val rawH = boundsOpts.outHeight
+        if (rawW <= 0 || rawH <= 0) return null
 
-        val raw = ByteArray(w * h)
-        var dst = 0
-        for (y in 0 until h) {
-            val rowOffset = y * rowStride
-            for (x in 0 until w) {
-                raw[dst++] = buffer.get(rowOffset + x * pixelStride)
-            }
+        // 2. Compute power-of-2 sample size to avoid OOM on large gallery images
+        var sampleSize = 1
+        while (max(rawW / sampleSize, rawH / sampleSize) > maxDim * 2) {
+            sampleSize *= 2
         }
 
-        return when (rotation) {
-            90 -> {
-                val out = ByteArray(w * h)
-                for (y in 0 until h) {
-                    for (x in 0 until w) {
-                        val nx = h - 1 - y
-                        val ny = x
-                        out[ny * h + nx] = raw[y * w + x]
-                    }
-                }
-                GrayImage(out, h, w)
+        val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val decoded = contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOpts)
+        } ?: return null
+
+        // 3. Read EXIF orientation
+        val rotationDegrees = contentResolver.openInputStream(uri)?.use { stream ->
+            val exif = ExifInterface(stream)
+            when (exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
             }
-            180 -> {
-                val out = ByteArray(w * h)
-                val total = w * h
-                for (i in 0 until total) {
-                    out[total - 1 - i] = raw[i]
-                }
-                GrayImage(out, w, h)
-            }
-            270 -> {
-                val out = ByteArray(w * h)
-                for (y in 0 until h) {
-                    for (x in 0 until w) {
-                        val nx = y
-                        val ny = w - 1 - x
-                        out[ny * h + nx] = raw[y * w + x]
-                    }
-                }
-                GrayImage(out, h, w)
-            }
-            else -> GrayImage(raw, w, h)
+        } ?: 0f
+
+        val rotated = if (rotationDegrees != 0f) {
+            val matrix = Matrix().apply { postRotate(rotationDegrees) }
+            val r = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+            if (r !== decoded) decoded.recycle()
+            r
+        } else {
+            decoded
+        }
+
+        // 4. Final scale so longest side equals at most maxDim
+        val longest = max(rotated.width, rotated.height)
+        return if (longest > maxDim) {
+            val ratio = maxDim.toFloat() / longest.toFloat()
+            val tw = (rotated.width * ratio).roundToInt().coerceAtLeast(1)
+            val th = (rotated.height * ratio).roundToInt().coerceAtLeast(1)
+            val scaled = Bitmap.createScaledBitmap(rotated, tw, th, true)
+            if (scaled !== rotated) rotated.recycle()
+            scaled
+        } else {
+            rotated
         }
     }
 
-    private fun grayToBitmap(gray: GrayImage): Bitmap {
-        val count = gray.width * gray.height
-        val pixels = IntArray(count)
-        val bytes = gray.bytes
-        for (i in 0 until count) {
-            val v = bytes[i].toInt() and 0xFF
-            pixels[i] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+    private fun bitmapToGray(bitmap: Bitmap): GrayImage {
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        val out = ByteArray(w * h)
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            val r = Color.red(c)
+            val g = Color.green(c)
+            val b = Color.blue(c)
+            val lum = (0.299f * r + 0.587f * g + 0.114f * b).toInt().coerceIn(0, 255)
+            out[i] = lum.toByte()
         }
-        return Bitmap.createBitmap(pixels, gray.width, gray.height, Bitmap.Config.ARGB_8888)
+        return GrayImage(out, w, h)
+    }
+
+    private fun setLoading(loading: Boolean) {
+        progressBar.visibility = if (loading) View.VISIBLE else View.GONE
+        pickPhotoButton.isEnabled = !loading
+        takePhotoButton.isEnabled = !loading
+    }
+
+    private fun showStatus(message: String) {
+        statusText.text = message
+        statusText.visibility = View.VISIBLE
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        analysisExecutor.shutdown()
+        workerExecutor.shutdown()
         classifier?.close()
+    }
+
+    companion object {
+        private const val MAX_PROCESSING_DIM = 960
     }
 }
