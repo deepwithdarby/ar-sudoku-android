@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AR Sudoku</string>
+    <string name="camera_permission_required">Camera permission is required to scan Sudoku puzzles.</string>
+    <string name="model_load_error">Failed to load digit model: %1$s</string>
+    <string name="flash_unavailable">Flash is not available on this device.</string>
+    <string name="toggle_flash">Toggle flashlight</string>
+    <string name="toggle_freeze">Freeze or resume camera</string>
+    <string name="paused_label">Frame paused</string>
+</resources>

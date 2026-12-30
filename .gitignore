@@ -1,0 +1,10 @@
+.gradle/
+build/
+app/build/
+app/src/main/assets/*.tflite
+local.properties
+*.iml
+.idea/
+.DS_Store
+*.jks
+*.keystore
